@@ -1,0 +1,10 @@
+Alpaydin, E. & Kaynak, C. (1998). Optical Recognition of Handwritten Digits [Dataset].
+UCI Machine Learning Repository. https://doi.org/10.24432/C50P49
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+GlyphLab uses the 1,797 examples in scikit-learn's load_digits, which comes
+from the original UCI test set. We reshuffled and split those examples,
+trained a new classifier, encoded 360 holdout images and their labels in
+base 17, and interpolated their previews. Source row IDs are zero-based.
+Numeric results apply only to the new split. No endorsement is implied.

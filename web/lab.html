@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ee" />
+    <title>GlyphLab · Handwritten digit recognizer</title>
+    <meta
+      name="description"
+      content="Draw a handwritten digit, check a local classifier’s prediction and inspect the contribution of every pixel."
+    />
+    <link rel="icon" type="image/svg+xml" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap navwrap">
+        <div class="brand">
+          <img src="mark.svg" alt="" width="34" height="34" />GlyphLab
+        </div>
+        <nav aria-label="Workspace">
+          <button id="toStudio" aria-pressed="true">
+            <i data-i="pencil-line"></i>Studio
+          </button>
+          <button id="toEvaluation" aria-pressed="false">
+            <i data-i="chart-no-axes-column"></i>Evaluation
+          </button>
+        </nav>
+        <button id="openCard" class="outlined">
+          <i data-i="book-open"></i> Model card
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript
+        >This studio uses JavaScript for local digit recognition. Enable it and
+        reload the page.</noscript
+      >
+      <div id="problem" role="alert" hidden></div>
+      <section id="studio">
+        <div class="lead">
+          <div>
+            <h1>Digit recognizer</h1>
+            <p>
+              Draw one digit or load a test sample to see what the model reads.
+            </p>
+          </div>
+          <div class="actions">
+            <button id="reset" class="outlined">
+              <i data-i="rotate-ccw"></i>Reset
+            </button>
+            <button id="shuffle" class="primary">
+              <i data-i="shuffle"></i>Random sample
+            </button>
+          </div>
+        </div>
+        <div class="bench panel">
+          <section class="pad section">
+            <div class="sectionhead">
+              <h2><i data-i="pencil"></i>Drawing pad</h2>
+              <div class="actions tight">
+                <button
+                  class="icon"
+                  id="undo"
+                  title="Undo last stroke"
+                  aria-label="Undo last stroke"
+                  disabled
+                >
+                  <i data-i="rotate-ccw"></i>
+                </button>
+                <button id="clear" class="quiet small">
+                  <i data-i="trash-2"></i>Clear
+                </button>
+              </div>
+            </div>
+            <div id="surface">
+              <div class="guide"></div>
+              <b></b><b></b><b></b><b></b>
+              <span id="empty" hidden>Draw 0–9 here</span>
+              <canvas
+                width="480"
+                height="480"
+                id="pad"
+                aria-label="Draw one handwritten digit with your mouse, pen or touch. Keyboard users can choose a test sample or edit pixel values."
+              ></canvas>
+            </div>
+            <div class="padcaption">
+              <span id="source"></span><span id="verified"></span>
+            </div>
+          </section>
+          <section class="output section">
+            <div class="sectionhead">
+              <h2><i data-i="scan-eye"></i>Prediction</h2>
+              <span id="verdict" class="result"></span>
+            </div>
+            <div class="outcome" aria-live="polite" aria-atomic="true">
+              <span class="sr">Predicted digit</span
+              ><strong id="prediction">–</strong>
+              <div>
+                <span id="confidence">–</span
+                ><span class="muted">Confidence</span>
+              </div>
+            </div>
+            <div class="barhead">
+              <span>Digit</span><span>Probability</span>
+            </div>
+            <div id="bars"></div>
+          </section>
+          <section class="inspector section">
+            <div class="sectionhead">
+              <h2><i data-i="layout-grid"></i>Pixel inspector</h2>
+              <button
+                class="icon"
+                id="info"
+                aria-label="How pixel attribution works"
+                title="How pixel attribution works"
+              >
+                <i data-i="circle-help"></i>
+              </button>
+            </div>
+            <div class="inspection">
+              <div class="maps">
+                <figure>
+                  <figcaption>Model input <small>8 × 8</small></figcaption>
+                  <div
+                    id="inputGrid"
+                    class="map"
+                    role="group"
+                    aria-label="Normalized image, use arrow keys to select a pixel"
+                  ></div>
+                  <div class="scale">
+                    <span>0</span><span class="grayScale"></span><span>16</span>
+                  </div>
+                </figure>
+                <figure>
+                  <figcaption>Attribution</figcaption>
+                  <div
+                    id="attributionGrid"
+                    class="map"
+                    role="group"
+                    aria-label="Contributions to the score difference"
+                  ></div>
+                  <div class="scale">
+                    <span id="against">−</span><span class="colorScale"></span
+                    ><span id="for">+</span>
+                  </div>
+                </figure>
+              </div>
+              <div class="experiment">
+                <div class="comparison">
+                  <span id="topDigit">Compare</span>
+                  <label class="select small"
+                    ><select
+                      aria-label="Class to compare against"
+                      id="other"
+                    ></select
+                    ><i data-i="chevron-down"></i
+                  ></label>
+                </div>
+                <div class="readout">
+                  <div class="readhead">
+                    <span id="location"></span><span id="effect"></span>
+                  </div>
+                  <div class="sliderrow">
+                    <input
+                      type="range"
+                      min="0"
+                      max="16"
+                      step="1"
+                      value="0"
+                      aria-label="Selected pixel intensity"
+                      id="intensity"
+                    /><output id="value" for="intensity"></output>
+                    <button
+                      id="revert"
+                      class="icon"
+                      title="Restore all pixel values"
+                      aria-label="Restore all pixel values"
+                      disabled
+                    >
+                      <i data-i="rotate-ccw"></i>
+                    </button>
+                  </div>
+                  <p id="hint">Select a cell and adjust its ink level.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="gallery">
+          <div class="sectionhead">
+            <h2>Test samples <span id="count"></span></h2>
+            <div class="actions">
+              <label class="select small"
+                ><select id="filter" aria-label="Filter test samples">
+                  <option value="all">All digits</option>
+                  <option value="errors">Errors only</option></select
+                ><i data-i="chevron-down"></i
+              ></label>
+              <div class="pages">
+                <button class="icon" id="prev" aria-label="Previous page">
+                  <i data-i="chevron-left"></i>
+                </button>
+                <span id="page"></span>
+                <button class="icon" id="next" aria-label="Next page">
+                  <i data-i="chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="tiles" id="tiles"></div>
+        </section>
+      </section>
+      <section id="evaluation" hidden>
+        <div class="lead">
+          <div>
+            <h1>Model evaluation</h1>
+            <p>
+              Results on 360 held-out images. Select a populated cell to inspect
+              its samples.
+            </p>
+          </div>
+          <button class="primary" id="reviewErrors">
+            <i data-i="scan-eye"></i>Review 14 errors
+          </button>
+        </div>
+        <div class="metrics panel" id="metrics"></div>
+        <div class="evaluationGrid">
+          <section class="panel matrixPanel section">
+            <div class="sectionhead">
+              <h2><i data-i="table"></i>Confusion matrix</h2>
+              <label class="select small"
+                ><select id="units" aria-label="Matrix display units">
+                  <option value="count">Counts</option>
+                  <option value="percent">Row %</option></select
+                ><i data-i="chevron-down"></i
+              ></label>
+            </div>
+            <p class="muted">
+              Rows show true labels. Columns show predictions.
+            </p>
+            <div id="matrix" aria-label="Confusion matrix" role="group"></div>
+            <div class="matrixkey">
+              <span><em></em>Correct</span><span><em></em>Incorrect</span>
+            </div>
+          </section>
+          <section class="panel section cases">
+            <div class="sectionhead">
+              <h2><i data-i="scan-line"></i>Case review</h2>
+            </div>
+            <h3 id="caseTitle"></h3>
+            <p id="caseSummary"></p>
+            <div id="caseStats"></div>
+            <div id="caseTiles" class="tiles"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span
+        ><i data-i="cpu"></i>Logistic regression <b>·</b> Runs in your
+        browser</span
+      >
+      <span
+        >UCI Optical Recognition of Handwritten Digits <b>·</b>
+        <a href="DATA-CREDITS.txt">Data credits</a></span
+      >
+    </footer>
+    <dialog id="card" aria-labelledby="cardTitle">
+      <div class="sectionhead">
+        <h2 id="cardTitle">Model card</h2>
+        <button class="icon" aria-label="Close" id="close">
+          <i data-i="x"></i>
+        </button>
+      </div>
+      <div id="cardText">
+        <section id="method">
+          <h3>One digit at a time</h3>
+          <p>
+            Write a single digit that fills most of the pad. The first stroke
+            replaces the sample. Each new stroke updates the prediction locally.
+            Nothing is uploaded.
+          </p>
+          <p>
+            Handwriting is cropped, centered and reduced to 64 cells arranged in
+            an 8 × 8 grid. Each cell ranges from 0 to 16. The smooth test
+            previews are interpolations. Predictions use the original pixel
+            values.
+          </p>
+          <h3>A linear classifier</h3>
+          <p>
+            For each digit, the model multiplies the 64 inputs by learned
+            weights, adds a bias and produces one score. Softmax turns the ten
+            scores into probabilities. These values can be high even when a
+            drawing is unfamiliar.
+          </p>
+        </section>
+        <section id="pixelHelp">
+          <h3>Reading the pixel maps</h3>
+          <p>
+            Darker input cells contain more ink. Blue cells favor the predicted
+            digit, while orange cells favor its rival. The two digits below the
+            color scale label those ends. The default rival is the runner-up.
+          </p>
+          <p>
+            Choose another rival to see how the comparison changes. For a cell
+            with ink level x, its contribution to the score gap is
+          </p>
+          <div class="equation">(x / 16) × (winner weight − rival weight)</div>
+          <p>
+            All 64 values plus the difference in biases equal the log odds of
+            the winner against its rival. We divide each absolute contribution
+            by the largest one and take its square root to keep small effects
+            visible. A selected cell shows its signed contribution in log-odds
+            units.
+          </p>
+          <p>
+            Choose a pixel and move the slider to edit the model input. The
+            ranking and maps update immediately. Restore the original values
+            with the circular control next to the slider.
+          </p>
+        </section>
+        <section>
+          <h3>Training and limits</h3>
+          <p>
+            The model was fit on 1,437 samples with scikit-learn and tested on
+            360 more. We used a stratified split with seed 42 from the 1,797
+            images in <code>load_digits</code>, a copy of UCI’s original test
+            set. This split can contain the same writers on both sides.
+          </p>
+          <p>
+            Accuracy is the fraction of correct predictions. Macro F1 averages
+            the harmonic mean of precision and recall across digits. Log loss
+            penalizes low probability on the true label, with a larger penalty
+            for confident mistakes.
+          </p>
+          <p>
+            Performance on your handwriting may differ. The model always picks
+            one of ten digits when given ink, including for letters or doodles.
+            Edits and drawings never change the evaluation.
+          </p>
+          <p>
+            Alpaydin &amp; Kaynak (1998), Optical Recognition of Handwritten
+            Digits, UCI. Adapted under CC BY 4.0.
+            <a href="DATA-CREDITS.txt">Full credits</a>
+          </p>
+        </section>
+      </div>
+    </dialog>
+  <div style="text-align:center;padding:24px;font:14px sans-serif"><a href="./" style="color:inherit">← Back to Inkshift</a></div></body>
+</html>

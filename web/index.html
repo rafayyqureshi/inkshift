@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inkshift · Rafay Qureshi</title>
+    <meta
+      name="description"
+      content="Edit a digit pixel by pixel. Pick the number you want the model to see and watch it find a route to that prediction."
+    />
+    <link rel="stylesheet" href="desk.css" />
+  </head>
+  <body style="--hi: #92c3ff">
+    <header>
+      <a class="brand" href="./"><i></i>Inkshift</a>
+      <nav>
+        <a class="repo" href="https://github.com/rafayyqureshi/inkshift"
+          >GitHub ↗︎</a
+        ><a href="lab.html">Handwriting lab ↗︎</a>
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <div class="k">N° 06 &nbsp; / &nbsp; Model explanations</div>
+          <h1>Change the machine’s mind.</h1>
+        </div>
+        <p>
+          Edit a digit pixel by pixel. Pick the number you want the model to see
+          and watch it find a route to that prediction.
+        </p>
+      </div>
+      <div class="desk">
+        <section class="scene">
+          <div class="meta">
+            <span id="title"></span
+            ><output aria-live="polite" id="status"></output>
+          </div>
+          <div class="display">
+            <canvas
+              id="stage"
+              width="960"
+              height="500"
+              aria-label="Model explanations visualization"
+            ></canvas>
+            <div id="extra"></div>
+          </div>
+          <div class="tools" id="tools"></div>
+        </section>
+        <aside class="ctrl" id="ctrl"></aside>
+      </div>
+      <details>
+        <summary>How it works &amp; limitations</summary>
+        <p>
+          A greedy coordinate search tries black and white at every pixel and
+          chooses the edit with the biggest gain in the target logit margin.
+          Edits are not guaranteed minimal or human-readable. The original
+          sample belongs to the UCI handwritten digits dataset.
+        </p>
+        <br /><a
+          href="https://github.com/rafayyqureshi/inkshift/blob/main/GUIDE.md"
+          style="color: #92c3ff"
+          >Read the handwriting lab guide ↗︎</a
+        >
+      </details>
+    </main>
+    <footer>
+      <a href="https://github.com/rafayyqureshi">Rafay Qureshi ↗︎</a
+      ><span>Local processing · No API key</span
+      ><a href="https://github.com/rafayyqureshi/inkshift">Source code ↗︎</a>
+    </footer>
+    <script src="engine.js"></script>
+    <script src="model.js"></script>
+    <script src="core.js"></script>
+    <script src="desk.js"></script>
+    <script src="tool.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "inkshift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Edit a digit pixel by pixel. Pick the number you want the model to see and watch it find a route to that prediction.",
+  "scripts": {
+    "test": "node --test tests/recognition.test.cjs tests/experiment.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
