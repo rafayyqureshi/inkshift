@@ -2,7 +2,7 @@
  
 **Change the machine’s mind.** Edit a digit pixel by pixel. Pick the number you want the model to see and watch it find a route to that prediction.
 
-[Technical notes](GUIDE.md) · [Release notes](RELEASE.md)
+[Live demo](https://inkshift-rafay.netlify.app/) · [Technical notes](GUIDE.md) · [Release notes](RELEASE.md)
 
 ![Inkshift workspace](preview.webp)
 
